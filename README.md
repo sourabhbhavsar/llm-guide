@@ -387,6 +387,26 @@ Training happens in stages, and each changes how the model behaves.
 
 **Scaling laws** are the observation that loss falls predictably as parameters, data and compute grow. The model’s knowledge stops at its **training cutoff**.
 
+### Why does it answer instead of echoing my question?
+
+If the model only predicts the next token, why does "What is the capital of France?" get "Paris" and not another question like "What is the capital of Spain?" A common guess is that attention causes it: that queries are matched against queries, or that the query, key and value vectors somehow turn a question into an answer. That is not what happens.
+
+**Next token is not the same as similar text.** The model does not output something similar to its input. It outputs what is likely to come next. Text is full of question-then-answer patterns (FAQs, forums, textbooks, interviews), so after a question the likely continuation is often an answer. Similarity, as with the embeddings in section 3, and continuation are different tasks.
+
+**Attention is for reading the prompt.** At each position, the query vector is compared with the key vectors of the earlier tokens to decide which of them to pull information from (their values). That is how the model works out that "France" matters for "capital". Queries are matched against keys, not against other queries. This builds the model's understanding of the prompt, but it does not decide whether the reply is an answer or another question.
+
+**Training supplies the habit of answering.**
+
+| Stage | What it teaches | What you see |
+| --- | --- | --- |
+| Pretraining | Continue text plausibly | A base model often continues a question with more questions, because a list of quiz questions is a plausible continuation |
+| Instruction tuning | Examples shaped "user asks, assistant answers" | The text after a user turn is a helpful reply |
+| Preference tuning (RLHF and similar) | Replies people rate as good | Answers that are accurate, on topic and well formatted |
+
+**The chat template helps.** Your message is wrapped in special markers such as `user:` and `assistant:`, and the model writes the text that follows the assistant marker. The same passage can be treated differently depending on which role it appears under.
+
+**Remember:** attention gives the model understanding, and fine-tuning gives it the habit of answering. Next-token prediction is still the only mechanism.
+
 ---
 
 ## 8. Generating text
@@ -651,6 +671,7 @@ Check yourself:
 - [ ] Why can a model struggle to count the letters in a word?
 - [ ] What does attention add that embeddings alone lack?
 - [ ] How does a base model differ from an assistant?
+- [ ] Why does a model answer a question instead of producing a similar question?
 - [ ] Why does a chatbot forget things in a new conversation?
 - [ ] When would you use RAG instead of fine-tuning?
 
