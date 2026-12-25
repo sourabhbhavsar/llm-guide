@@ -177,19 +177,7 @@ Learning repeats four steps, billions of times over batches of text:
 
 **Think of it as:** searching a library. Your question is the query, the labels on the book spines are the keys, and the contents are the values. Better matches contribute more.
 
-```mermaid
-flowchart LR
-    subgraph W["... because it was too WIDE"]
-        direction LR
-        w((wide)) == strong ==> s[street]
-        w -. weaker .-> i1[it]
-    end
-    subgraph T["... because it was too TIRED"]
-        direction LR
-        t((tired)) == strong ==> a[animal]
-        t -. weaker .-> i2[it]
-    end
-```
+<p align="center"><img src="img/attention.svg" alt="Attention: the last word of the sentence looks back at street when it is wide, and at animal when it is tired." width="100%"></p>
 
 *The last word changes what "it" points to. Line weights are illustrative.*
 
@@ -259,20 +247,7 @@ Each block has two main parts. **Attention** moves information between tokens. T
 
 This is the common modern order; the original 2017 design normalized after each add.
 
-```mermaid
-flowchart TD
-    In["Token vectors in"] --> N1["Layer normalization"] --> At["Multi-head attention"] --> P1(("add"))
-    In -- shortcut --> P1
-    P1 --> N2["Layer normalization"] --> F1
-    subgraph FFN["Feed-forward network (GPT-2 small sizes)"]
-        F1["Expand: 768 to 3,072"] --> F2["Filter: GELU"] --> F3["Shrink: 3,072 to 768"]
-    end
-    F3 --> P2(("add"))
-    P1 -- shortcut --> P2
-    P2 --> Out["To the next block"]
-    classDef key fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111
-    class At,F1,F2,F3 key
-```
+<p align="center"><img src="img/transformer-block.svg" alt="Inside one transformer block: layer normalization, multi-head attention, add, layer normalization, feed-forward network (expand, filter, shrink), add, with a shortcut around each sub-layer." width="100%"></p>
 
 ### The feed-forward network: expand, filter, shrink
 
@@ -290,17 +265,7 @@ Many recent models use a variant called **SwiGLU**, which has three weight matri
 
 **Putting sections 1–****6** **together:**
 
-```mermaid
-flowchart TD
-    A["Text so far"] --> B["Tokens<br/>chunks with ID numbers"]
-    B --> C["Embeddings + position<br/>one vector per token"]
-    C --> D["Transformer blocks, repeated<br/>attention, then feed-forward"]
-    D --> E["Logits and softmax<br/>a probability for every token"]
-    E --> F["Sample one token<br/>temperature, top-p"]
-    F -- append and repeat --> A
-    classDef key fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111
-    class D key
-```
+<p align="center"><img src="img/generation-loop.svg" alt="The generation loop: text so far, tokens, embeddings plus position, transformer blocks, logits and softmax, sample one token, then append and repeat." width="100%"></p>
 
 ### Encoder, decoder and autoregressive models
 
@@ -531,18 +496,7 @@ The same input can give different outputs, so you measure quality over many exam
 
 RAG is an open-book exam: find the right pages first, then let the model answer from them.
 
-```mermaid
-flowchart TB
-    subgraph P["Prepare once"]
-        direction LR
-        A[Documents] --> B[Chunk] --> C[Embed] --> V[(Vector database)]
-    end
-    subgraph Q["For each question"]
-        direction LR
-        E[Question] --> R[Retrieve] --> K[Rerank] --> G[Answer and cite]
-    end
-    V --> R
-```
+<p align="center"><img src="img/rag-flow.svg" alt="RAG: prepare documents once (chunk, embed, store in a vector database), then for each question retrieve, rerank, and answer with citations." width="100%"></p>
 
 **Prepare once:**
 
